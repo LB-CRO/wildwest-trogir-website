@@ -372,7 +372,11 @@
          Anderthalbfache der noetigen Aufloesung – 4,13 statt 2,68 MB, ueber
          Mobilfunk. Die Bewegung ist in beiden identisch (gemessen: Bildmitte
          23,83 gegen 23,84, Rand 0,88 gegen 0,82). */
-      var src = (innerWidth >= 700 ? host.dataset.src : host.dataset.srcMobile)
+      /* Meldet der Browser „3g", ist das oft nur mittelmäßiges WLAN – Chrome
+         schätzt das aus der Latenz. Statt das Feuer ganz zu löschen, nimmt
+         die Seite dann überall die kleine Fassung (2,7 statt 4,1 MB). */
+      var langsam = /(^|-)3g$/.test((navigator.connection || {}).effectiveType || "");
+      var src = (!langsam && innerWidth >= 700 ? host.dataset.src : host.dataset.srcMobile)
                 || host.dataset.src;
       var layers = [], front = 0, laeuft = false;
 
@@ -508,9 +512,12 @@
 
   var conn = navigator.connection || {};
   var netType = conn.effectiveType || "";
+  /* Gesperrt bleibt das Video nur noch bei echtem Schmalband (2g/slow-2g),
+     Datensparmodus und reduzierter Bewegung. „3g" ist meist bloß träges
+     WLAN – dort lädt starteHero stattdessen die kleine Fassung. */
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches &&
       conn.saveData !== true &&
-      !/(^|-)[23]g$/.test(netType)) {
+      !/(^|-)2g$/.test(netType)) {
     /* requestIdleCallback feuert in einem VERBORGENEN Dokument nicht – auch
        nicht mit Zeitlimit (gemessen). Wer die Seite im Hintergrundtab öffnet,
        bekäme sonst nie ein Video. Deshalb zusätzlich ein harter Wecker; wer
