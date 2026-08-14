@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /_konzept.html
+
+Sitemap: https://www.wildwesttrogir.com/sitemap.xml

@@ -1,0 +1,100 @@
+/* ==========================================================================
+   Wild West · Burger & Steak House Trogir
+   Design Tokens
+   Farbwerte abgeleitet aus dem Eingangsfoto des Restaurants:
+   Jutevorhänge (Ocker), verwittertes Holz, Kalkstein, Lampenlicht, Glut.
+   Alle Textkombinationen auf WCAG 2.2 AA geprüft (Werte in Kommentaren).
+   ========================================================================== */
+
+:root {
+  /* ---- Farbe: Grundflächen ------------------------------------------- */
+  --c-ink:        #17100A;  /* verkohltes Holz – Seitengrund               */
+  --c-ink-raised: #241811;  /* angehobene Fläche, Karten                   */
+  --c-wood:       #4A2E1C;  /* Holzpaneel, Trennbänder                     */
+  --c-char:       #0D0906;  /* tiefste Ebene, Footer                       */
+
+  /* ---- Farbe: Text ---------------------------------------------------- */
+  --c-bone:       #F2E7D3;  /* Primärtext        auf ink  15.38:1  AAA     */
+  --c-bone-dim:   #B8AA92;  /* Sekundärtext      auf ink   8.25:1  AAA     */
+  --c-stone:      #9A9284;  /* Tertiärtext       auf ink   6.12:1  AA      */
+
+  /* ---- Farbe: Akzente -------------------------------------------------- */
+  --c-brass:      #D9A441;  /* Ocker der Jutevorhänge – Leitakzent
+                               auf ink   8.37:1  AAA
+                               als Fläche mit ink-Text  8.37:1  AAA        */
+  --c-ember:      #E4652E;  /* Glut – Akzenttext auf dunkel  5.56:1  AA    */
+  --c-ember-deep: #B03D14;  /* Glut – CTA-Fläche, bone-Text  4.87:1  AA    */
+
+  /* ---- Farbe: Signal --------------------------------------------------- */
+  --c-open:       #7FA65B;  /* „geöffnet"                                  */
+  --c-closed:     #C4705A;  /* „geschlossen"                               */
+
+  /* ---- Farbe: Linien --------------------------------------------------- */
+  --c-rule:       rgba(242, 231, 211, .18);
+  --c-rule-firm:  rgba(242, 231, 211, .38);
+
+  /* ---- Typografie: Familien -------------------------------------------- */
+  /* Bevan = Clarendon-Slab, nah an der geschnitzten Beschilderung vor Ort.
+     Barlow Condensed = Labels/Navigation. Barlow = Fließtext.             */
+  --f-display: 'Bevan', 'Times New Roman', serif;
+  --f-label:   'Barlow Condensed', 'Helvetica Neue', sans-serif;
+  --f-text:    'Barlow', 'Helvetica Neue', system-ui, sans-serif;
+
+  /* ---- Typografie: Skala (fluid, Basis 16px → 20px) --------------------- */
+  --t--2:  clamp(0.70rem, 0.68rem + 0.10vw, 0.76rem);
+  --t--1:  clamp(0.82rem, 0.79rem + 0.14vw, 0.92rem);
+  --t-0:   clamp(1.00rem, 0.96rem + 0.20vw, 1.13rem);
+  --t-1:   clamp(1.20rem, 1.13rem + 0.35vw, 1.44rem);
+  --t-2:   clamp(1.44rem, 1.32rem + 0.60vw, 1.94rem);
+  --t-3:   clamp(1.73rem, 1.53rem + 1.00vw, 2.62rem);
+  --t-4:   clamp(2.07rem, 1.75rem + 1.62vw, 3.53rem);
+  --t-5:   clamp(2.49rem, 1.97rem + 2.60vw, 4.77rem);
+  --t-hero:clamp(2.75rem, 1.20rem + 7.80vw, 8.50rem);
+
+  --lh-tight: 0.92;
+  --lh-head:  1.05;
+  --lh-body:  1.62;
+
+  /* Schriftzug-Laufweite: Bevan wirkt erst ab leichter Sperrung wie Holzschnitt */
+  --ls-display: 0.01em;
+  --ls-label:   0.16em;
+  --ls-micro:   0.24em;
+
+  /* ---- Raum (4px-Basis) ------------------------------------------------- */
+  --s-1: 0.25rem;  --s-2: 0.5rem;   --s-3: 0.75rem;  --s-4: 1rem;
+  --s-5: 1.5rem;   --s-6: 2rem;     --s-7: 3rem;     --s-8: 4rem;
+  --s-9: 6rem;     --s-10: 8rem;    --s-11: 12rem;
+
+  --section-y: clamp(3.5rem, 9vw, 8rem);
+  --gutter:    clamp(1.25rem, 5vw, 4rem);
+  --measure:   64ch;
+  --wrap:      78rem;
+
+  /* ---- Kanten ----------------------------------------------------------
+     Bewusst kantig. Abgerundete Karten sind das Erkennungszeichen
+     generischer Baukasten- und KI-Layouts – hier ist alles geschnitten,
+     genagelt, gebrannt.                                                    */
+  --r-0: 0;
+  --r-1: 2px;
+
+  --line:      1px solid var(--c-rule);
+  --line-firm: 1px solid var(--c-rule-firm);
+  --line-brass:2px solid var(--c-brass);
+
+  /* ---- Tiefe --------------------------------------------------------
+     Keine weichen Streuschatten. Tiefe entsteht über harte Kanten und
+     einen tiefen, dunklen Kontaktschatten wie bei aufgenageltem Holz.     */
+  --sh-nail:  0 2px 0 0 rgba(0,0,0,.55);
+  --sh-lift:  0 14px 40px -12px rgba(0,0,0,.85);
+
+  /* ---- Bewegung ------------------------------------------------------- */
+  --e-out:  cubic-bezier(.22,.61,.36,1);
+  --e-firm: cubic-bezier(.65,0,.35,1);
+  --d-fast: 140ms;
+  --d-base: 320ms;
+  --d-slow: 720ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --d-fast: 0ms; --d-base: 0ms; --d-slow: 0ms; }
+}

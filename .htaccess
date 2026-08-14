@@ -1,0 +1,61 @@
+# Wild West Trogir · www.wildwesttrogir.com
+# Erzeugt von _build/hostinger.py – nicht von Hand ändern.
+# Entspricht der _headers-Datei, die auf Netlify gelten würde.
+
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+# ── Auf https und www vereinheitlichen ──────────────────────
+# canonical, hreflang und sitemap nennen https://www.wildwesttrogir.com –
+# jede andere Schreibweise leitet dauerhaft (301) dorthin um.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} !^www\. [NC]
+  RewriteRule ^(.*)$ https://www.wildwesttrogir.com/$1 [R=301,L]
+</IfModule>
+
+# ── MIME-Typen ──────────────────────────────────────────────
+# AVIF kennen ältere Serverkonfigurationen nicht. Ohne diese Zeile liefert
+# der Server die Bilder als application/octet-stream aus und der Browser
+# zeigt nichts – die Seite besteht zu zwei Dritteln aus AVIF.
+<IfModule mod_mime.c>
+  AddType image/avif  .avif
+  AddType image/webp  .webp
+  AddType font/woff2  .woff2
+  AddType image/svg+xml .svg
+  AddType video/mp4   .mp4
+  AddType application/pdf .pdf
+</IfModule>
+
+# ── Kopfzeilen ──────────────────────────────────────────────
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), interest-cohort=()"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set Content-Security-Policy "default-src 'none'; img-src 'self' data:; font-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; script-src 'sha256-+bWmOM0ud65kIbLyEql00NOMbGTHL4jLme+MULeaVBE=' 'sha256-2G5L5ot2vs4SkxMrvIj5WR89Lj2cMird0YKq996EYD0=' 'sha256-6RwIxpIj8qhNdy7M8KO99dQaU92vcgfbwfVL7hJtlVU=' 'sha256-I6ujLz8oUURxD9I8m7xglJJM0V5tJW2DlrDgQjjk4w8=' 'sha256-KB778NDOfVpjHsXiCpNsfhwXuW6XDfcmmWszjuMb3Rs=' 'sha256-OzhOYcToIzXTPIvFAtSLwsJKKx3FEJdcmlPEosQKLo8=' 'sha256-Qds7z4EyB8SxemyGeyD2+UNzF3rrPqv0DVf+zEyEKPQ=' 'sha256-cInh1QiFO0YVDu1gxqKB0UKO5CCTQrbBxZFb3M20o5I=' 'sha256-jW2GsTWy7rfs3ACyMzkEyMDzUQNVcFMusZcnL0RMXJE=' 'sha256-oDGkqh2retXBvENMMtxuteRpFhg0xo0/GwhePmdamEA=' 'sha256-olUti0ATZwciUK2phbp7H2e6arSgCARVOagJFRZTCZE='"
+</IfModule>
+
+# ── Zwischenspeicher ────────────────────────────────────────
+# Bild- und Schriftdateien tragen ihre Breite bzw. ein Inhalts-Kürzel im
+# Namen; ändern sich Inhalte, ändern sich die Namen. HTML darf nie alt sein.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType image/avif "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType video/mp4 "access plus 1 year"
+  ExpiresByType application/pdf "access plus 1 year"
+  ExpiresByType text/css "access plus 1 year"
+</IfModule>
+
+# ── Kompression ─────────────────────────────────────────────
+# Nur Textformate. Bilder, Video und PDF sind bereits komprimiert; sie noch
+# einmal durch gzip zu schicken kostet Rechenzeit und bringt nichts.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain image/svg+xml application/javascript
+</IfModule>
