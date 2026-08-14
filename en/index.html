@@ -486,18 +486,26 @@
         });
         layers = [];
         /* iPhone im Stromsparmodus: Autoplay ist grundsätzlich verboten,
-           ein Startversuch AUS EINER NUTZERGESTE aber erlaubt. Deshalb ein
-           einziger zweiter Anlauf bei der ersten Berührung oder dem ersten
-           Klick – klappt auch der nicht, bleibt endgültig das Standbild. */
+           ein Start AUS EINER NUTZERGESTE aber erlaubt. Die Erlaubnis gilt
+           NUR im selben Augenblick – deshalb wird hier sofort play()
+           gerufen, ohne vorher auf Kopfdaten zu warten. Der Browser holt
+           die Daten dann selbst und beginnt, sobald genug da ist.
+           Ein einziger Anlauf; scheitert auch er, bleibt das Standbild. */
         if (!host.hasAttribute("data-retry")) {
           host.setAttribute("data-retry", "");
           var wieder = function () {
             removeEventListener("touchend", wieder);
             removeEventListener("click", wieder);
-            starteHero(host);
+            layers = [make(), make()];
+            layers.forEach(watch);
+            layers[0].preload = "auto";
+            layers[0].src = src;
+            var p = layers[0].play();
+            if (p && p.then) p.then(los, abbruch);
+            else los();
           };
-          addEventListener("touchend", wieder, { once: true, passive: true });
-          addEventListener("click", wieder, { once: true });
+          addEventListener("touchend", wieder, { passive: true });
+          addEventListener("click", wieder);
         }
       }
 
@@ -518,18 +526,23 @@
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches &&
       conn.saveData !== true &&
       !/(^|-)2g$/.test(netType)) {
-    /* requestIdleCallback feuert in einem VERBORGENEN Dokument nicht – auch
-       nicht mit Zeitlimit (gemessen). Wer die Seite im Hintergrundtab öffnet,
-       bekäme sonst nie ein Video. Deshalb zusätzlich ein harter Wecker; wer
-       zuerst kommt, gewinnt, laufen darf es nur einmal. */
+    /* Startzeitpunkt: früher war das load-Ereignis der GANZEN Seite die
+       Schwelle – auf dem Handy dauert das viele Sekunden, und das Feuer
+       kam spürbar zu spät. Jetzt genügt das fertige Hero-Standbild (das
+       LCP-Element): sobald es steht, hat das Video freie Bahn und nimmt
+       niemandem mehr Bandbreite weg. Zwei Wecker als Sicherheitsnetz:
+       load (falls das Standbild-Ereignis nie feuert, etwa aus dem Cache
+       ohne load-Event) und ein harter 4-Sekunden-Anschlag (verborgene
+       Tabs, Fehlerfälle). Wer zuerst kommt, gewinnt – laufen darf es
+       nur einmal. */
     var geladen = false;
     var einmal = function () { if (!geladen) { geladen = true; heroVideo(); } };
-    var start = function () {
-      if (window.requestIdleCallback) requestIdleCallback(einmal, { timeout: 1200 });
-      setTimeout(einmal, 1500);
-    };
-    if (document.readyState === "complete") start();
-    else addEventListener("load", start, { once: true });
+    var lcp = document.querySelector(".hero img");
+    if (lcp && lcp.complete) setTimeout(einmal, 250);
+    else if (lcp) lcp.addEventListener("load", function () { setTimeout(einmal, 250); },
+                                       { once: true });
+    addEventListener("load", einmal, { once: true });
+    setTimeout(einmal, 4000);
   }
 
   /* ── 6 · Aktiver Navigationspunkt ── */
